@@ -442,7 +442,7 @@ grid.querySelectorAll('.cells').forEach(row => {
   row.style.cursor = 'pointer';
 });
 
-/* ---------- project images (real = photo of the actual build; others are illustrative renders) ---------- */
+/* ---------- project images (P: = photo of the actual build) ---------- */
 const IMGS = {
   'adas':[['adas/adas-1-acc-on-track.webp','R:ADAS model car following a lead car on a lane track for adaptive cruise control, with one front ultrasonic sensor and IR sensors at each corner'],
           ['adas/adas-2-auto-parking.webp','R:Top-down view of the ADAS car reversing into a parallel parking space between two boxes, with the reverse path drawn as a dashed line'],
@@ -473,9 +473,9 @@ const IMGS = {
 function shots(id) {
   const list = IMGS[id]; if (!list) return '';
   return `<div class="shots">${list.map(([f, a]) => {
-    const real = a.startsWith('P:'), alt = (real ? 'Photo: ' : 'Illustrative render: ') + a.slice(2);
+    const real = a.startsWith('P:'), alt = (real ? 'Photo: ' : '') + a.slice(2);
     const src = 'images/projects/' + f;
-    return `<figure><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async"></a><figcaption>${real ? 'Project photo' : 'Illustrative render'}</figcaption></figure>`;
+    return `<figure><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>${real ? '<figcaption>Project photo</figcaption>' : ''}</figure>`;
   }).join('')}</div>`;
 }
 

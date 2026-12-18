@@ -167,6 +167,10 @@ h2.sec{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0 0 6px;font-weigh
 .plain li{padding:10px 0;border-top:1px solid var(--line)}
 .plain .meta{display:block;color:var(--muted);font-size:14px}
 .plain li.top-cert{font-weight:650}
+#certs li.has-img{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+#certs .cthumb{display:block;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#fff;line-height:0}
+#certs .cthumb img{width:100%;height:48px;object-fit:contain}
+#certs .ctext .meta{font-weight:400}
 h3.col{font-size:22px;margin:0 0 10px;font-weight:700}
 
 footer{margin:80px 0 0;padding:36px 0 48px;border-top:1px solid var(--line)}
@@ -377,18 +381,19 @@ const EXP = [
 ];
 
 const CERTS = [
- ['AWS Certified Cloud Practitioner','Amazon Web Services, Oct 2026',true],
- ['Git Basics for DevOps','KodeKloud, Dec 2025'],
- ['DevOps Prerequisite Course','KodeKloud, Dec 2025'],
- ['Docker for Beginners with Hands-on Labs','KodeKloud, Nov 2025'],
- ['Docker Basics for DevOps','KodeKloud, Nov 2025'],
- ['Fundamentals of Red Hat Enterprise Linux','Red Hat, Nov 2025'],
- ['Introduction to Git and GitHub','Google, Oct 2025'],
+ ['AWS Certified Cloud Practitioner','Amazon Web Services, Oct 2026',true,'aws-cloud-practitioner','https://www.credly.com/badges/ef86f61a-865b-4c42-9db6-9069ad5c0d55/public_url'],
+ ['Git Basics for DevOps','KodeKloud, Dec 2025',false,'kodekloud-git-basics','https://www.coursera.org/account/accomplishments/records/XOHC3399V87R'],
+ ['DevOps Prerequisite Course','KodeKloud, Dec 2025',false,'kodekloud-devops-prereq','https://www.coursera.org/account/accomplishments/records/FOIVCCD0GVAO'],
+ ['Docker for Beginners with Hands-on Labs','KodeKloud, Nov 2025',false,'kodekloud-docker-beginners','https://www.coursera.org/account/accomplishments/records/6GU731BLOJVH'],
+ ['Docker Basics for DevOps','KodeKloud, Nov 2025',false,'kodekloud-docker-basics','https://www.coursera.org/account/accomplishments/records/67NWGZVPV012'],
+ ['Fundamentals of Red Hat Enterprise Linux','Red Hat, Nov 2025',false,'redhat-rhel','https://www.coursera.org/account/accomplishments/records/V8QMSZCXBUIX'],
+ ['Introduction to Git and GitHub','Google, Oct 2025',false,'google-git-github','https://www.coursera.org/account/accomplishments/verify/BYVLLO95GHSO'],
  ['AUTOSAR CEA','Vector & Appraid Tech, Sep 2024'],
  ['Testing Foundations','Egypt FWD, Dec 2022'],
  ['Fundamentals of Deep Learning','NVIDIA, Jul 2022'],
- ['Introduction to AI','ITI, Jul 2022'],
- ['Machine Learning Diploma','IMP, Jan 2021']
+ ['Introduction to AI','ITI, Jul 2022',false,'iti-intro-ai'],
+ ['EF SET English Certificate 79/100 (C2 Proficient)','EF SET, Apr 2022',false,'efset-c2','https://cert.efset.org/AHCppn'],
+ ['Machine Learning Diploma','IMP, Jan 2021',false,'imp-ml-diploma']
 ];
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -551,8 +556,8 @@ applyFilter();
 /* ---------- experience & certs ---------- */
 document.getElementById('timeline').innerHTML = EXP.map(([w, t, o, d]) =>
   `<li><span class="when">${esc(w)}</span><div><h3>${esc(t)}</h3><span class="org">${esc(o)}</span><p>${esc(d)}</p></div></li>`).join('');
-document.getElementById('certs').innerHTML = CERTS.map(([t, m, top]) =>
-  `<li${top ? ' class="top-cert"' : ''}>${esc(t)}<span class="meta">${esc(m)}</span></li>`).join('');
+document.getElementById('certs').innerHTML = CERTS.map(([t, m, top, img, verify]) =>
+  `<li class="${top ? 'top-cert' : ''}${img ? ' has-img' : ''}">${img ? `<a class="cthumb" href="images/certs/${img}.webp" target="_blank" rel="noopener"><img src="images/certs/${img}-thumb.webp" alt="${esc(t)} certificate" loading="lazy" decoding="async"></a>` : ''}<span class="ctext">${esc(t)}<span class="meta">${esc(m)}${verify ? ` · <a href="${esc(verify)}" target="_blank" rel="noopener">Verify</a>` : ''}</span></span></li>`).join('');
 
 /* ---------- deep links ---------- */
 if (location.hash && P.some(p => '#' + p.id === location.hash)) {

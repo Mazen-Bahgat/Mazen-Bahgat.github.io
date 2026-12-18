@@ -145,6 +145,12 @@ h2.sec{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0 0 6px;font-weigh
 .side p{margin:0 0 14px}
 .side .links a{display:block;margin-bottom:4px;word-break:break-word}
 @media (max-width:820px){.pbody{grid-template-columns:1fr;gap:12px}}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:18px 0 0;padding:0;max-width:72ch}
+.shots figure{margin:0}
+.shots a{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--empty)}
+.shots img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.shots figcaption{font-size:12.5px;color:var(--muted);margin-top:4px}
+@media print{.shots{display:none}}
 
 /* experience timeline: a real sequence */
 .timeline{list-style:none;margin:0;padding:0;position:relative}
@@ -436,6 +442,43 @@ grid.querySelectorAll('.cells').forEach(row => {
   row.style.cursor = 'pointer';
 });
 
+/* ---------- project images (real = photo of the actual build; others are illustrative renders) ---------- */
+const IMGS = {
+  'adas':[['adas/adas-1-acc-on-track.webp','R:ADAS model car following a lead car on a lane track for adaptive cruise control, with one front ultrasonic sensor and IR sensors at each corner'],
+          ['adas/adas-2-auto-parking.webp','R:Top-down view of the ADAS car reversing into a parallel parking space between two boxes, with the reverse path drawn as a dashed line'],
+          ['adas/adas-3-fota-gps-dashboard.webp','R:ADAS car with STM32 Blue Pill, ESP8266 and A9G GPS module beside a laptop showing a GPS tracking map and a FOTA update progress bar']],
+  'pendulum':[['pendulum/pendulum-wide.webp','P:Rotary inverted pendulum on its clear acrylic tower on a lab bench by the window'],
+              ['pendulum/pendulum-enhanced.webp','P:Close-up of the rotary inverted pendulum: motor hub, arm, pendulum rod and acrylic tower with wiring']],
+  'servo':[['servo/linear-servo-wide.webp','P:Linear servo mechanism with its rail, carriage plate and end bracket on a lab bench'],
+           ['servo/linear-servo-enhanced.webp','P:Close-up of the linear servo rail and carriage']],
+  'fire-robot':[['fire-robot/fire-robot-wide.webp','P:Fire fighting robot on the competition line track, with a candle target in the arena'],
+                ['fire-robot/fire-robot-enhanced.webp','P:Close-up of the fire fighting robot: two drive wheels, caster, brass standoffs, flame sensor and electronics']],
+  'robot-arm':[['robot-arm/arm-1-bench.webp','R:Six-degree-of-freedom servo robotic arm on a lab bench with an Arduino Mega and a bench power supply'],
+               ['robot-arm/arm-2-simulink-and-arm.webp','R:Robotic arm beside a laptop showing the Simulink control model and a 3D model of the arm'],
+               ['robot-arm/arm-3-trajectory.webp','R:Robotic arm mid-motion tracing a trajectory, shown as a light trail']],
+  'radar':[['radar/radar-1-enclosure-open.webp','R:Open weatherproof security enclosure under a roadside radar unit, showing the ATmega32 board, SIM808 module, sensors and ESP32-CAM'],
+           ['radar/radar-2-sms-alert.webp','R:Phone showing an SMS vibration alert with GPS coordinates and a map link'],
+           ['radar/radar-3-esp32cam.webp','R:ESP32-CAM module mounted in the enclosure lid, facing the road']],
+  'smart-home':[['smart-home/home-1-model-house.webp','R:Model house with lights, fan, PIR sensor and servo door lock, driven by a NodeMCU and a 4-channel relay module'],
+                ['smart-home/home-2-phone-app.webp','R:Phone app with light, fan and door toggles and motion status in front of the model house']],
+  'warehouse':[['warehouse/warehouse-1-robot-shelves.webp','R:Delivery robot carrying a parcel along a line track between model warehouse shelves'],
+               ['warehouse/warehouse-2-labview-gui.webp','R:Delivery robot connected to a laptop running a LabVIEW supervisory front panel']],
+  'conveyor':[['conveyor/conveyor-1-rig.webp','R:Benchtop conveyor belt with DC motor, encoder disc, motor driver and ATmega328P board'],
+              ['conveyor/conveyor-2-speed-plot.webp','R:Conveyor beside a laptop plotting belt speed settling to the PID setpoint']],
+  'mixing':[['mixing/filling-1-rig.webp','R:Mixing and filling rig with supply tanks, stirred mixing tank, solenoid valves, bottles and PIC16F877A control board'],
+            ['mixing/filling-2-level-sensor-valve.webp','R:Close-up of a float level sensor and a solenoid valve with tubing']],
+  'smart-office':[['smart-office/office-1-scale-model.webp','R:Smart office scale model with PIR sensors, lights, fan, temperature sensor, relays and Arduino Mega'],
+                  ['smart-office/office-2-door-access.webp','R:Door access close-up with a servo latch lock and an RFID reader']]
+};
+function shots(id) {
+  const list = IMGS[id]; if (!list) return '';
+  return `<div class="shots">${list.map(([f, a]) => {
+    const real = a.startsWith('P:'), alt = (real ? 'Photo: ' : 'Illustrative render: ') + a.slice(2);
+    const src = 'images/projects/' + f;
+    return `<figure><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async"></a><figcaption>${real ? 'Project photo' : 'Illustrative render'}</figcaption></figure>`;
+  }).join('')}</div>`;
+}
+
 /* ---------- project list (newest first) ---------- */
 const list = document.getElementById('list');
 list.innerHTML = [...P].reverse().map(p => `
@@ -450,6 +493,7 @@ list.innerHTML = [...P].reverse().map(p => `
         <div>
           <p class="summary">${esc(p.summary)}</p>
           <ul>${p.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+          ${shots(p.id)}
         </div>
         <div class="side">
           <h4>Tools and stack</h4><p>${esc(p.stack)}</p>

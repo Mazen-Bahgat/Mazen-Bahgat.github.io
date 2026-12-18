@@ -144,13 +144,21 @@ h2.sec{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0 0 6px;font-weigh
 .side h4{font-size:14px;margin:0 0 4px;font-weight:650;color:var(--muted)}
 .side p{margin:0 0 14px}
 .side .links a{display:block;margin-bottom:4px;word-break:break-word}
-@media (max-width:820px){.pbody{grid-template-columns:1fr;gap:12px}}
-.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:18px 0 0;padding:0;max-width:72ch}
+@media (max-width:820px){.pbody{grid-template-columns:minmax(0,1fr);gap:12px}}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px;margin:18px 0 0;padding:0;max-width:72ch}
 .shots figure{margin:0}
 .shots a{display:block;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--empty)}
 .shots img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
 .shots figcaption{font-size:12.5px;color:var(--muted);margin-top:4px}
 @media print{.shots{display:none}}
+.lightbox{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:56px 16px 24px;background:rgba(8,12,10,.92)}
+.lightbox.open{display:flex}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.lb-close{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:48px;height:48px;border-radius:50%;
+  border:2px solid #fff;background:rgba(0,0,0,.7);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.lb-close:hover{background:#000}
+.lb-close:focus-visible{outline:3px solid #fff;outline-offset:3px}
+body.lb-lock{overflow:hidden}
 
 /* experience timeline: a real sequence */
 .timeline{list-style:none;margin:0;padding:0;position:relative}
@@ -480,7 +488,7 @@ function shots(id) {
   return `<div class="shots">${list.map(([f, a]) => {
     const real = a.startsWith('P:'), alt = (real ? 'Photo: ' : '') + a.slice(2);
     const src = 'images/projects/' + f;
-    return `<figure><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>${real ? '<figcaption>Project photo</figcaption>' : ''}</figure>`;
+    return `<figure><a class="lb" href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>${real ? '<figcaption>Project photo</figcaption>' : ''}</figure>`;
   }).join('')}</div>`;
 }
 
@@ -557,7 +565,7 @@ applyFilter();
 document.getElementById('timeline').innerHTML = EXP.map(([w, t, o, d]) =>
   `<li><span class="when">${esc(w)}</span><div><h3>${esc(t)}</h3><span class="org">${esc(o)}</span><p>${esc(d)}</p></div></li>`).join('');
 document.getElementById('certs').innerHTML = CERTS.map(([t, m, top, img, verify]) =>
-  `<li class="${top ? 'top-cert' : ''}${img ? ' has-img' : ''}">${img ? `<a class="cthumb" href="images/certs/${img}.webp" target="_blank" rel="noopener"><img src="images/certs/${img}-thumb.webp" alt="${esc(t)} certificate" loading="lazy" decoding="async"></a>` : ''}<span class="ctext">${esc(t)}<span class="meta">${esc(m)}${verify ? ` · <a href="${esc(verify)}" target="_blank" rel="noopener">Verify</a>` : ''}</span></span></li>`).join('');
+  `<li class="${top ? 'top-cert' : ''}${img ? ' has-img' : ''}">${img ? `<a class="cthumb lb" href="images/certs/${img}.webp" target="_blank" rel="noopener"><img src="images/certs/${img}-thumb.webp" alt="${esc(t)} certificate" loading="lazy" decoding="async"></a>` : ''}<span class="ctext">${esc(t)}<span class="meta">${esc(m)}${verify ? ` · <a href="${esc(verify)}" target="_blank" rel="noopener">Verify</a>` : ''}</span></span></li>`).join('');
 
 /* ---------- deep links ---------- */
 if (location.hash && P.some(p => '#' + p.id === location.hash)) {
@@ -582,6 +590,29 @@ themeBtn.addEventListener('click', () => {
   label();
 });
 sysDark.addEventListener('change', label);
+
+(() => {
+  const box = document.createElement('div');
+  box.className = 'lightbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Image viewer');
+  box.innerHTML = '<button type="button" class="lb-close" aria-label="Close">&times;</button><img alt="">';
+  document.body.appendChild(box);
+  const img = box.querySelector('img'), btn = box.querySelector('.lb-close');
+  let last = null, pushed = false;
+  function hide() { box.classList.remove('open'); document.body.classList.remove('lb-lock'); img.removeAttribute('src'); if (last) last.focus(); }
+  function close() { if (!box.classList.contains('open')) return; if (pushed) { pushed = false; history.back(); } else hide(); }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a.lb');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault(); last = a;
+    const t = a.querySelector('img'); img.src = a.getAttribute('href'); img.alt = t ? t.alt : '';
+    box.classList.add('open'); document.body.classList.add('lb-lock');
+    history.pushState({ lb: 1 }, ''); pushed = true; btn.focus();
+  });
+  btn.addEventListener('click', close);
+  box.addEventListener('click', e => { if (e.target === box) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('open')) close(); if (e.key === 'Tab' && box.classList.contains('open')) { e.preventDefault(); btn.focus(); } });
+  window.addEventListener('popstate', () => { if (box.classList.contains('open')) { pushed = false; hide(); } });
+})();
 </script>
 </body>
 </html>
